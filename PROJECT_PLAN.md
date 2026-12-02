@@ -44,6 +44,16 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 | Conclusion & outcomes | 1–2 | Выводы, следующие шаги, применение |
 | References | — | Только реальные проверенные источники |
 
+## Датасет
+
+**Cirrhosis Patient Survival Prediction** — https://archive.ics.uci.edu/dataset/878/cirrhosis+patient+survival+prediction+dataset-1
+
+- 418 пациентов × 17 признаков, есть пропуски (NA)
+- Источник: исследование первичного билиарного цирроза в Mayo Clinic, 1974–1984
+- Target: `Status` — D (умер), C (цензурирован, жив), CL (жив благодаря трансплантации печени)
+- Задача: классификация. Вариант: свести к бинарной D против C/CL
+- Перед использованием прочитать исходную статью на странице UCI (Dickson et al., 1989) и проверить её самостоятельно
+
 ## Пайплайн в Azure (по образцу занятий 7–8)
 
 ### 1. Data understanding (чек-лист со слайда 51)
@@ -80,8 +90,8 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 ## Этапы работы
 
 - [x] Репозиторий GitHub подключён
-- [ ] **Шаг 1. Выбрать тему и датасет** ← сейчас здесь
-- [ ] Шаг 2. Сформулировать цель, гипотезы и target
+- [x] Шаг 1. Выбрать тему и датасет → **Cirrhosis Patient Survival Prediction (UCI)**
+- [ ] **Шаг 2. Сформулировать цель, гипотезы и target** ← сейчас здесь
 - [ ] Шаг 3. Настроить Azure: Azure for Students, workspace, compute cluster
 - [ ] Шаг 4. Загрузить датасет, data understanding
 - [ ] Шаг 5. Data preparation + feature selection

@@ -13,3 +13,6 @@ venv/
 *.publishsettings
 local.settings.json
 config.json
+
+# Материалы курса (слайды преподавателя) — не публикуем, пока репозиторий публичный
+materials/
