@@ -84,6 +84,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] **Train Model** → **Score Model** → **Evaluate Model**
 - [ ] Метрики. Регрессия: MAE, RMSE, R². Классификация: Accuracy, Precision, Recall, F1, AUC, confusion matrix
 - [ ] Интерпретация: подтвердилась ли гипотеза, есть ли бизнес-ценность
+- [ ] Теория ML для обоснования (занятие 9, `materials/text/DATA MINING 9.txt`): supervised → classification; критерии выбора алгоритма (accuracy, training time, linearity, parameters, features); overfitting = сравнение train vs test; модель выдаёт вероятность 0–1. Подробно — в [REPORT_CHECKLIST.md](REPORT_CHECKLIST.md), раздел 6
 
 ### 5. Скриншот всего пайплайна (все галочки зелёные) → в отчёт
 Требование курса (Course Requirements, п. 4): один полностраничный скриншот как доказательство, что пайплайн выполняется без ошибок.
@@ -123,7 +124,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] Шаг 3. Настроить Azure: Azure for Students, workspace, compute cluster
 - [ ] Шаг 4. Загрузить датасет, data understanding
 - [ ] Шаг 5. Data preparation + feature selection
-- [ ] Шаг 6. Модель + оценка (готово к консультации 20/21.01)
+- [ ] Шаг 6. Модель + оценка (готово к консультации 20/21.01). Теория — занятие 9, практика ML в Azure — занятие 10
 - [ ] Шаг 7. Отчёт (до 05.02)
 
 ## Советы из курса
