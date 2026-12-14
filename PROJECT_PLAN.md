@@ -75,7 +75,8 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
   - [ ] **Clean Missing Data** → *Remove entire row*: Stage (6 строк) → 412 строк
 - [ ] **Edit Metadata**: string → categorical, правильные типы, переименование
 - [ ] **Normalize Data** (Z-score) для 8 признаков с выбросами (без Age и Platelets), затем выбросы ±3.29: в Bilirubin, Albumin, Prothrombin **удалить строки** (Clip Values → Missing + Clean Missing Data), в остальных 5 → **Threshold** (решено 14.12.2026, см. «Что важно для проекта»)
-- [ ] (по необходимости) **Convert to Indicator Values** (dummy coding), **Group Data into Bins**
+- [x] (по необходимости) **Convert to Indicator Values** (dummy coding) → используем для target (шаг 03)
+- [x] **Group Data into Bins: не делаем** (решено 14.12.2026, см. «Что важно для проекта»)
 - [ ] **Target через dummy coding** (решено 14.12.2026, только модули с урока): Edit Metadata (`Status` → categorical) → **Convert to Indicator Values** (`Status` → `Status-C`, `Status-CL`, `Status-D`) → Select Columns оставляет `Status-D` = target (1 = умер, 0 = C/CL) → в конце Edit Metadata: переименовать в `Died`, categorical
 - [ ] **Select Columns in Dataset**, оставить нужные колонки; убрать `Status`, `ID` и `N_Days` (утечка информации о target)
 - [ ] Записать, сколько строк и колонок осталось после каждого шага
@@ -129,6 +130,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
   - В отчёте: Drug удалить не жалко (в исходном исследовании препарат не повлиял на выживаемость); потеря Ascites — ограничение (клинически важный признак); у Cholesterol и Tryglicerides reliability ≈ .67–.68, треть значений — медиана (альтернатива: удалить и эти колонки)
 - **Лимит 5–10% (со слов преподавателя) — на всё вместе:** пропуски + выбросы (±3.29 SD). Для сравнения, на уроке: 205 → 203 (пропуски) → 198 (выбросы), удалено 7 = 3,4%.
 - **Выбросы: решение (14.12.2026), hypothesis-driven (сл. 48, 76).** Удаление во всех признаках убрало бы 47 строк (вместе со Stage 53 = 12,7% > лимита). Поэтому: в числовых признаках гипотезы (Bilirubin, Albumin, Prothrombin) выбросы **удаляем** → 12 строк, итого 418 → **400** (4,3%); в Cholesterol, Copper, Alk_Phos, SGOT, Tryglicerides **Clip → Threshold** (37 значений). Подробно: [pipeline_steps/10_remove_outliers_hypothesis.md](pipeline_steps/10_remove_outliers_hypothesis.md), [11_clip_values_threshold.md](pipeline_steps/11_clip_values_threshold.md)
+- **Bins: решение (14.12.2026) — не делаем.** На уроке это дополнительный шаг (сл. 77, 82), в требованиях «if applicable». Почему: модели (Logistic Regression, Boosted Decision Tree) работают с непрерывными признаками, а разбиение на группы теряет информацию; дерево само находит границы разбиения; выбросы уже обработаны; Stage уже порядковая шкала 1–4. В отчёте написать одной фразой, что discretization рассматривали и сознательно не применяли. Bins для Age (возрастные группы) можно сделать только для иллюстрации в Data understanding, не для модели
 - **Гипотеза (черновик, 14.12.2026):** по Dickson et al. (1989) смерть пациента связана с Age, Bilirubin, Albumin, Prothrombin, Edema. Проверка: попадут ли они в топ Filter Based Feature Selection и в важные признаки модели. Источник прочитать самостоятельно
 - **Весь пайплайн по шагам** (что, как, что изменилось, зачем): папка [pipeline_steps/](pipeline_steps/README.md). Цифры посчитаны заранее в Python: [analysis/pipeline_check.py](analysis/pipeline_check.py)
 
@@ -139,7 +141,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] Шаг 2. Сформулировать цель, гипотезы и target (target `Died` и гипотеза Mayo Clinic выбраны, текст — в отчёт)
 - [x] Шаг 3. Настроить Azure: Azure for Students, workspace, compute cluster
 - [ ] Шаг 4. Загрузить датасет, data understanding
-- [ ] Шаг 5. Data preparation + feature selection: **расписаны и посчитаны в Python** ([pipeline_steps/](pipeline_steps/README.md)), в Azure собраны шаги 00–08 (до target `Died`), осталось добавить 09–13 и сверить цифры ← сейчас здесь
+- [ ] Шаг 5. Data preparation + feature selection: **расписаны и посчитаны в Python** ([pipeline_steps/](pipeline_steps/README.md)), собраны и запущены в Azure (14.12.2026), цифры совпали с Python: 400 × 9. Осталось: таблица score из выхода Features, скриншоты для отчёта ← сейчас здесь
 - [ ] Шаг 6. Модель + оценка (готово к консультации 20/21.01). Теория — занятие 9, практика ML в Azure — занятие 10
 - [ ] Шаг 7. Отчёт (до 05.02)
 
