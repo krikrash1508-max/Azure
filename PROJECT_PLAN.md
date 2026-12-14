@@ -74,7 +74,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
   - [ ] **Clean Missing Data** → *Replace with median*: Cholesterol, Tryglicerides, Copper, Alk_Phos, SGOT, Platelets, Prothrombin
   - [ ] **Clean Missing Data** → *Remove entire row*: Stage (6 строк) → 412 строк
 - [ ] **Edit Metadata**: string → categorical, правильные типы, переименование
-- [ ] **Normalize Data** (Z-score) для выбранных переменных, затем **Clip Values** (±3.29 SD → missing) и удаление строк с выбросами
+- [ ] **Normalize Data** (Z-score) для 8 признаков с выбросами (без Age и Platelets), затем **Clip Values** ±3.29 → **Threshold** (решено 14.12.2026: строки НЕ удаляем, см. «Что важно для проекта»)
 - [ ] (по необходимости) **Convert to Indicator Values** (dummy coding), **Group Data into Bins**
 - [ ] **Target через dummy coding** (решено 14.12.2026, только модули с урока): Edit Metadata (`Status` → categorical) → **Convert to Indicator Values** (`Status` → `Status-C`, `Status-CL`, `Status-D`) → Select Columns оставляет `Status-D` = target (1 = умер, 0 = C/CL) → в конце Edit Metadata: переименовать в `Died`, categorical
 - [ ] **Select Columns in Dataset**, оставить нужные колонки; убрать `Status`, `ID` и `N_Days` (утечка информации о target)
@@ -128,6 +128,8 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
   - **Stage (6)** → удалить строки → **412 строк** (удалено 1,4%)
   - В отчёте: Drug удалить не жалко (в исходном исследовании препарат не повлиял на выживаемость); потеря Ascites — ограничение (клинически важный признак); у Cholesterol и Tryglicerides reliability ≈ .67–.68, треть значений — медиана (альтернатива: удалить и эти колонки)
 - **Лимит 10% — на всё вместе:** пропуски + выбросы (±3.29 SD). Должно остаться **≥ ~377 строк из 418**. Уточнить у преподавателя, к чему относится лимит.
+- **Выбросы: решение (14.12.2026).** Удаление строк по ±3.29 SD, как на уроке, убрало бы 47 строк (вместе со Stage 53 = 12,7% > 10%), а среди них 66% умерших против 35% в остальных данных. Поэтому **Clip Values → Threshold** (сл. 72): 54 значения заменены на ±3.29, строк остаётся 412. Подробно: [pipeline_steps/10_clip_values.md](pipeline_steps/10_clip_values.md)
+- **Весь пайплайн по шагам** (что, как, что изменилось, зачем): папка [pipeline_steps/](pipeline_steps/README.md). Цифры посчитаны заранее в Python: [analysis/pipeline_check.py](analysis/pipeline_check.py)
 
 ## Этапы работы
 
@@ -136,7 +138,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] **Шаг 2. Сформулировать цель, гипотезы и target** ← сейчас здесь
 - [ ] Шаг 3. Настроить Azure: Azure for Students, workspace, compute cluster
 - [ ] Шаг 4. Загрузить датасет, data understanding
-- [ ] Шаг 5. Data preparation + feature selection
+- [ ] Шаг 5. Data preparation + feature selection: **расписаны и посчитаны в Python** ([pipeline_steps/](pipeline_steps/README.md)), осталось собрать в Azure и сверить цифры
 - [ ] Шаг 6. Модель + оценка (готово к консультации 20/21.01). Теория — занятие 9, практика ML в Azure — занятие 10
 - [ ] Шаг 7. Отчёт (до 05.02)
 
