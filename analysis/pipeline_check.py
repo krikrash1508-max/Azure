@@ -92,51 +92,55 @@ print("Возраст в годах: min %.1f, max %.1f, mean %.1f" % tuple(
 print("\nКандидаты в выбросы (|z| > 3.29, сырые данные, без пропусков):")
 print({c: int((zscore(df[c].dropna()).abs() > Z_LIMIT).sum()) for c in NUMERIC})
 
-# ------------------------------------------- 2. Select Columns (удаление колонок)
-header("2. Select Columns in Dataset #1: убрать ID, N_Days, Drug, Ascites, Hepatomegaly, Spiders")
-df = df.drop(columns=["ID", "N_Days", "Drug", "Ascites", "Hepatomegaly", "Spiders"])
-shape(df, "после Select Columns #1")
-print("Колонки:", list(df.columns))
+# Порядок ниже — как на холсте в Azure (14.12.2026).
+# ---------------------------------------------- 2. Edit Metadata #1: Status
+header("2. Edit Metadata #1: Status → Categorical")
+df["Status"] = df["Status"].astype("category")
+print("Status:", df["Status"].dtype)
 
-# --------------------------------------- 3. Clean Missing Data: Stage → удалить
-header("3. Clean Missing Data #1: Stage → Remove entire row")
-removed = df[df["Stage"].isna()]
-print("Удаляемые строки, Status:", removed["Status"].value_counts().to_dict())
-df = df[df["Stage"].notna()].reset_index(drop=True)
-shape(df, "после Clean Missing #1")
-
-# ------------------------------------- 4. Clean Missing Data: медиана
-header("4. Clean Missing Data #2: 7 числовых → Replace with median")
-for c in MEDIAN_COLS:
-    n, med = df[c].isna().sum(), df[c].median()
-    print(f"  {c:14s} пропусков {n:3d} → медиана {med}")
-    df[c] = df[c].fillna(med)
-shape(df, "после Clean Missing #2")
-print("Пропусков осталось:", int(df.isna().sum().sum()))
-
-# ---------------------------------------------- 5. Edit Metadata: типы
-header("5. Edit Metadata #1: Status, Sex, Edema → Categorical")
-for c in ["Status", "Sex", "Edema"]:
-    df[c] = df[c].astype("category")
-print(df.dtypes.astype(str).to_dict())
-
-# ---------------------------------------- 6. Convert to Indicator Values
-header("6. Convert to Indicator Values: Status → Status-C / Status-CL / Status-D")
+# ---------------------------------------- 3. Convert to Indicator Values
+header("3. Convert to Indicator Values: Status → Status-C / Status-CL / Status-D")
 dummies = pd.get_dummies(df["Status"], prefix="Status", prefix_sep="-").astype(int)
 df = pd.concat([df.drop(columns="Status"), dummies], axis=1)
 shape(df, "после Convert to Indicator Values")
 print(dummies.sum().to_dict())
 
-# ---------------------------------------------- 7. Select Columns #2
-header("7. Select Columns in Dataset #2: убрать Status-C, Status-CL")
-df = df.drop(columns=["Status-C", "Status-CL"])
-shape(df, "после Select Columns #2")
+# ------------------------------------------- 4. Select Columns (один модуль)
+DROP = ["ID", "N_Days", "Drug", "Ascites", "Hepatomegaly", "Spiders", "Status-C", "Status-CL"]
+header("4. Select Columns in Dataset: убрать " + ", ".join(DROP))
+df = df.drop(columns=DROP)
+shape(df, "после Select Columns")
+print("Колонки:", list(df.columns))
 
-# ---------------------------------------------- 8. Edit Metadata #2
-header("8. Edit Metadata #2: Status-D → Died, Categorical")
+# ------------------------------------- 5. Clean Missing Data #1: медиана
+header("5. Clean Missing Data #1: 7 числовых → Replace with median (по 418 строкам)")
+for c in MEDIAN_COLS:
+    n, med = df[c].isna().sum(), df[c].median()
+    print(f"  {c:14s} пропусков {n:3d} ({100 * n / len(df):.0f}%) → медиана {med}")
+    df[c] = df[c].fillna(med)
+shape(df, "после Clean Missing #1")
+print("Пропусков осталось:", df.isna().sum()[lambda s: s > 0].to_dict())
+
+# --------------------------------------- 6. Clean Missing Data #2: Stage → удалить
+header("6. Clean Missing Data #2: Stage → Remove entire row")
+removed = df[df["Stage"].isna()]
+print("Удаляемые строки, Status-D:", removed["Status-D"].value_counts().to_dict())
+df = df[df["Stage"].notna()].reset_index(drop=True)
+shape(df, "после Clean Missing #2")
+print("Пропусков осталось:", int(df.isna().sum().sum()))
+
+# ---------------------------------------------- 7. Edit Metadata #2: Sex, Edema
+header("7. Edit Metadata #2: Sex, Edema → Categorical")
+for c in ["Sex", "Edema"]:
+    df[c] = df[c].astype("category")
+print(df.dtypes.astype(str).to_dict())
+
+# ---------------------------------------------- 8. Edit Metadata #3: Died
+header("8. Edit Metadata #3: Status-D → Died, Categorical")
 df = df.rename(columns={"Status-D": "Died"})
 print("Died:", df["Died"].value_counts().to_dict(),
       "| доля умерших: %.1f%%" % (100 * df["Died"].mean()))
+shape(df, "после Edit Metadata #3")
 print("Колонки:", list(df.columns))
 
 # ---------------------------------------------- 9. Normalize Data

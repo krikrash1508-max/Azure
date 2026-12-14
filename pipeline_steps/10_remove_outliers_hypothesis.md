@@ -29,7 +29,7 @@
 2. Minimum missing value ratio **0**, Maximum **1**.
 3. **Cleaning mode: Remove entire row**.
 
-Пропусков в этих колонках к этому моменту нет (Bilirubin и Albumin их не имели, у Prothrombin их заменили медианой в шаге 04). Поэтому Missing здесь = только выбросы.
+Пропусков в этих колонках к этому моменту нет (Bilirubin и Albumin их не имели, у Prothrombin их заменили медианой в шаге 05). Поэтому Missing здесь = только выбросы.
 
 ## Что изменилось
 | Признак | Выбросов |

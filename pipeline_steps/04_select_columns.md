@@ -1,22 +1,22 @@
-# 02. Select Columns in Dataset #1: убираем лишние колонки
+# 04. Select Columns in Dataset: убираем лишние колонки
 
 ## Что делаем
-Убираем 6 колонок: **ID, N_Days, Drug, Ascites, Hepatomegaly, Spiders**.
+Одним модулем убираем 8 колонок: **ID, N_Days, Drug, Ascites, Hepatomegaly, Spiders, Status-C, Status-CL**.
 
 ## Как (в Azure)
-1. Модуль **Select Columns in Dataset** → соединить с датасетом `cirrhosis` (тот же выход, что идёт в Summarize Data).
+1. Модуль **Select Columns in Dataset** → вход: левый выход шага 03 (Convert to Indicator Values, Results dataset).
 2. **Edit column** → вкладка **With rules**:
    - Begin with: **All columns**
-   - **Exclude** → column names → `ID`, `N_Days`, `Drug`, `Ascites`, `Hepatomegaly`, `Spiders`
+   - **Exclude** → column names → `ID`, `N_Days`, `Drug`, `Ascites`, `Hepatomegaly`, `Spiders`, `Status-C`, `Status-CL`
 3. Save.
 
 ## Что изменилось
 | | До | После |
 |---|---|---|
 | Строк | 418 | 418 |
-| Колонок | 20 | **14** |
+| Колонок | 22 | **14** |
 
-Остались: Status, Age, Sex, Edema, Bilirubin, Cholesterol, Albumin, Copper, Alk_Phos, SGOT, Tryglicerides, Platelets, Prothrombin, Stage.
+Остались: Age, Sex, Edema, Bilirubin, Cholesterol, Albumin, Copper, Alk_Phos, SGOT, Tryglicerides, Platelets, Prothrombin, Stage, Status-D.
 
 ## Зачем (по каждой колонке)
 | Колонка | Почему убираем |
@@ -24,6 +24,7 @@
 | **ID** | Просто номер пациента, ничего не говорит о болезни. Модель может найти случайную «связь» с номером (у пациентов 313–418 другой набор данных). |
 | **N_Days** | **Утечка информации о target (data leakage).** Это число дней до смерти, трансплантации или конца наблюдения, то есть оно известно только *после* исхода. В момент прогноза врач его не знает. |
 | **Drug, Ascites, Hepatomegaly, Spiders** | Категориальные, по **106 пропусков (25%)**, reliability 0.75. Для категориальных нельзя поставить среднее или медиану, остаётся удалять строки (сл. 52). Но удалить 106 строк = 25% данных, это больше лимита 10%. Поэтому по сл. 52 («if you have a significant number of missing values, you can delete a feature») удаляем **колонки**. |
+| **Status-C, Status-CL** | Это **тот же target**, только в другой записи. Если их оставить, модель «узнает» ответ: если Status-C = 0 и Status-CL = 0, то пациент умер. Это **утечка информации о target (data leakage)**: модель была бы идеальной на бумаге и бесполезной в жизни. Кроме того, три колонки всегда дают в сумме 1, то есть одна полностью определяется двумя другими (dummy variable trap). |
 
 ## Чем жертвуем (ограничения для отчёта)
 - **Drug** — потеря небольшая: в исходном исследовании препарат не повлиял на выживаемость.

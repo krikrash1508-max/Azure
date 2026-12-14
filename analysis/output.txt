@@ -51,50 +51,52 @@ Edema           418        0         1.00       3                N
 {'Age': 0, 'Bilirubin': 8, 'Cholesterol': 6, 'Albumin': 2, 'Copper': 6, 'Alk_Phos': 9, 'SGOT': 3, 'Tryglicerides': 3, 'Platelets': 1, 'Prothrombin': 4}
 
 ================================================================================
-2. Select Columns in Dataset #1: убрать ID, N_Days, Drug, Ascites, Hepatomegaly, Spiders
+2. Edit Metadata #1: Status → Categorical
 ================================================================================
-[после Select Columns #1] строк: 418, колонок: 14
-Колонки: ['Status', 'Age', 'Sex', 'Edema', 'Bilirubin', 'Cholesterol', 'Albumin', 'Copper', 'Alk_Phos', 'SGOT', 'Tryglicerides', 'Platelets', 'Prothrombin', 'Stage']
+Status: category
 
 ================================================================================
-3. Clean Missing Data #1: Stage → Remove entire row
+3. Convert to Indicator Values: Status → Status-C / Status-CL / Status-D
 ================================================================================
-Удаляемые строки, Status: {'D': 4, 'C': 2}
-[после Clean Missing #1] строк: 412, колонок: 14
+[после Convert to Indicator Values] строк: 418, колонок: 22
+{'Status-C': 232, 'Status-CL': 25, 'Status-D': 161}
 
 ================================================================================
-4. Clean Missing Data #2: 7 числовых → Replace with median
+4. Select Columns in Dataset: убрать ID, N_Days, Drug, Ascites, Hepatomegaly, Spiders, Status-C, Status-CL
 ================================================================================
-  Cholesterol    пропусков 128 → медиана 309.5
-  Tryglicerides  пропусков 130 → медиана 108.0
-  Copper         пропусков 102 → медиана 73.0
-  Alk_Phos       пропусков 100 → медиана 1259.0
-  SGOT           пропусков 100 → медиана 114.7
-  Platelets      пропусков  11 → медиана 249.0
-  Prothrombin    пропусков   2 → медиана 10.6
+[после Select Columns] строк: 418, колонок: 14
+Колонки: ['Age', 'Sex', 'Edema', 'Bilirubin', 'Cholesterol', 'Albumin', 'Copper', 'Alk_Phos', 'SGOT', 'Tryglicerides', 'Platelets', 'Prothrombin', 'Stage', 'Status-D']
+
+================================================================================
+5. Clean Missing Data #1: 7 числовых → Replace with median (по 418 строкам)
+================================================================================
+  Cholesterol    пропусков 134 (32%) → медиана 309.5
+  Tryglicerides  пропусков 136 (33%) → медиана 108.0
+  Copper         пропусков 108 (26%) → медиана 73.0
+  Alk_Phos       пропусков 106 (25%) → медиана 1259.0
+  SGOT           пропусков 106 (25%) → медиана 114.7
+  Platelets      пропусков  11 (3%) → медиана 251.0
+  Prothrombin    пропусков   2 (0%) → медиана 10.6
+[после Clean Missing #1] строк: 418, колонок: 14
+Пропусков осталось: {'Stage': 6}
+
+================================================================================
+6. Clean Missing Data #2: Stage → Remove entire row
+================================================================================
+Удаляемые строки, Status-D: {1: 4, 0: 2}
 [после Clean Missing #2] строк: 412, колонок: 14
 Пропусков осталось: 0
 
 ================================================================================
-5. Edit Metadata #1: Status, Sex, Edema → Categorical
+7. Edit Metadata #2: Sex, Edema → Categorical
 ================================================================================
-{'Status': 'category', 'Age': 'int64', 'Sex': 'category', 'Edema': 'category', 'Bilirubin': 'float64', 'Cholesterol': 'float64', 'Albumin': 'float64', 'Copper': 'float64', 'Alk_Phos': 'float64', 'SGOT': 'float64', 'Tryglicerides': 'float64', 'Platelets': 'float64', 'Prothrombin': 'float64', 'Stage': 'float64'}
+{'Age': 'int64', 'Sex': 'category', 'Edema': 'category', 'Bilirubin': 'float64', 'Cholesterol': 'float64', 'Albumin': 'float64', 'Copper': 'float64', 'Alk_Phos': 'float64', 'SGOT': 'float64', 'Tryglicerides': 'float64', 'Platelets': 'float64', 'Prothrombin': 'float64', 'Stage': 'float64', 'Status-D': 'int64'}
 
 ================================================================================
-6. Convert to Indicator Values: Status → Status-C / Status-CL / Status-D
-================================================================================
-[после Convert to Indicator Values] строк: 412, колонок: 16
-{'Status-C': 230, 'Status-CL': 25, 'Status-D': 157}
-
-================================================================================
-7. Select Columns in Dataset #2: убрать Status-C, Status-CL
-================================================================================
-[после Select Columns #2] строк: 412, колонок: 14
-
-================================================================================
-8. Edit Metadata #2: Status-D → Died, Categorical
+8. Edit Metadata #3: Status-D → Died, Categorical
 ================================================================================
 Died: {0: 255, 1: 157} | доля умерших: 38.1%
+[после Edit Metadata #3] строк: 412, колонок: 14
 Колонки: ['Age', 'Sex', 'Edema', 'Bilirubin', 'Cholesterol', 'Albumin', 'Copper', 'Alk_Phos', 'SGOT', 'Tryglicerides', 'Platelets', 'Prothrombin', 'Stage', 'Died']
 
 ================================================================================
@@ -148,7 +150,7 @@ Copper           400        0    -1.168791      3.290000     -0.05     0.86     
 Alk_Phos         400        0    -0.805173      3.290000     -0.05     0.82     -0.290672  2.89  8.05     276
 SGOT             400        0    -1.909789      3.290000     -0.04     0.91     -0.120491  1.06  1.88     171
 Tryglicerides    400        0    -1.589981      3.290000     -0.05     0.83     -0.210301  1.69  3.85     137
-Platelets        400        0    70.000000    563.000000    256.80    93.54    249.000000  0.48  0.10     235
+Platelets        400        0    70.000000    563.000000    256.86    93.54    251.000000  0.47  0.10     235
 Prothrombin      400        0    -1.694050      2.998698     -0.06     0.84     -0.129800  1.01  1.17      44
 Stage            400        0     1.000000      4.000000      3.03     0.88      3.000000 -0.50 -0.63       4
 Died             400        0     0.000000      1.000000      0.37     0.48      0.000000  0.54 -1.72       2
@@ -169,7 +171,7 @@ SGOT            27.6  0.0003       0.019      0.24
 Sex              4.9  0.0276       0.007      0.12
 Cholesterol     15.8  0.0266       0.000      0.15
 Tryglicerides   12.2  0.0947       0.000      0.15
-Platelets       12.0  0.2135       0.000     -0.11
+Platelets       12.0  0.2133       0.000     -0.11
 
 Топ-8 по Mutual Information: ['Bilirubin', 'Prothrombin', 'Copper', 'Stage', 'Alk_Phos', 'Edema', 'Albumin', 'Age']
 Топ-8 по Chi-squared: ['Bilirubin', 'Prothrombin', 'Copper', 'Stage', 'Edema', 'Age', 'Albumin', 'SGOT']

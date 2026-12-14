@@ -1,10 +1,10 @@
-# 08. Edit Metadata #2: Status-D → Died (target)
+# 08. Edit Metadata #3: Status-D → Died (target)
 
 ## Что делаем
-Переименовываем **Status-D** в **Died** и делаем колонку **categorical**.
+Переименовываем **Status-D** в **Died** и делаем колонку **categorical**. На холсте это `edit_metadata_2`.
 
 ## Как (в Azure)
-1. Модуль **Edit Metadata** → вход: выход шага 07.
+1. Модуль **Edit Metadata** → вход: выход шага 07 (Edit Metadata #2).
 2. Column → by name: `Status-D`.
 3. Data type: Unchanged. **Categorical: Make categorical**. Fields: Unchanged.
 4. **New column names: `Died`**.
@@ -23,7 +23,7 @@
 
 ## Зачем
 - Понятное имя: в отчёте и в настройках модели сразу видно, что предсказываем (сл. 59: переименование через Edit Metadata).
-- Categorical: target — это **класс** (умер / жив), а не число. Так Azure правильно считает Chi-squared в шаге 12, а Two-Class модели видят две категории.
+- Categorical: target — это **класс** (умер / жив), а не число. Так Azure правильно считает Chi-squared в шаге 13, а Two-Class модели видят две категории.
 
 ## Для отчёта
 Target `Died`: 1 = died, 0 = alive. Распределение 157 / 255 (38% / 62%).

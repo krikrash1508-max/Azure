@@ -136,10 +136,10 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 
 - [x] Репозиторий GitHub подключён
 - [x] Шаг 1. Выбрать тему и датасет → **Cirrhosis Patient Survival Prediction (UCI)**
-- [ ] **Шаг 2. Сформулировать цель, гипотезы и target** ← сейчас здесь
-- [ ] Шаг 3. Настроить Azure: Azure for Students, workspace, compute cluster
+- [ ] Шаг 2. Сформулировать цель, гипотезы и target (target `Died` и гипотеза Mayo Clinic выбраны, текст — в отчёт)
+- [x] Шаг 3. Настроить Azure: Azure for Students, workspace, compute cluster
 - [ ] Шаг 4. Загрузить датасет, data understanding
-- [ ] Шаг 5. Data preparation + feature selection: **расписаны и посчитаны в Python** ([pipeline_steps/](pipeline_steps/README.md)), осталось собрать в Azure и сверить цифры
+- [ ] Шаг 5. Data preparation + feature selection: **расписаны и посчитаны в Python** ([pipeline_steps/](pipeline_steps/README.md)), в Azure собраны шаги 00–08 (до target `Died`), осталось добавить 09–13 и сверить цифры ← сейчас здесь
 - [ ] Шаг 6. Модель + оценка (готово к консультации 20/21.01). Теория — занятие 9, практика ML в Azure — занятие 10
 - [ ] Шаг 7. Отчёт (до 05.02)
 
