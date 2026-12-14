@@ -74,7 +74,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
   - [ ] **Clean Missing Data** → *Replace with median*: Cholesterol, Tryglicerides, Copper, Alk_Phos, SGOT, Platelets, Prothrombin
   - [ ] **Clean Missing Data** → *Remove entire row*: Stage (6 строк) → 412 строк
 - [ ] **Edit Metadata**: string → categorical, правильные типы, переименование
-- [ ] **Normalize Data** (Z-score) для 8 признаков с выбросами (без Age и Platelets), затем **Clip Values** ±3.29 → **Threshold** (решено 14.12.2026: строки НЕ удаляем, см. «Что важно для проекта»)
+- [ ] **Normalize Data** (Z-score) для 8 признаков с выбросами (без Age и Platelets), затем выбросы ±3.29: в Bilirubin, Albumin, Prothrombin **удалить строки** (Clip Values → Missing + Clean Missing Data), в остальных 5 → **Threshold** (решено 14.12.2026, см. «Что важно для проекта»)
 - [ ] (по необходимости) **Convert to Indicator Values** (dummy coding), **Group Data into Bins**
 - [ ] **Target через dummy coding** (решено 14.12.2026, только модули с урока): Edit Metadata (`Status` → categorical) → **Convert to Indicator Values** (`Status` → `Status-C`, `Status-CL`, `Status-D`) → Select Columns оставляет `Status-D` = target (1 = умер, 0 = C/CL) → в конце Edit Metadata: переименовать в `Died`, categorical
 - [ ] **Select Columns in Dataset**, оставить нужные колонки; убрать `Status`, `ID` и `N_Days` (утечка информации о target)
@@ -127,8 +127,9 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
   - **Cholesterol (134), Tryglicerides (136), Copper (108), Alk_Phos (106), SGOT (106), Platelets (11), Prothrombin (2)** → заменить **медианой**: у этих признаков правосторонняя асимметрия, медиана устойчива к выбросам (занятие 4). Проверить skewness в Summarize Data
   - **Stage (6)** → удалить строки → **412 строк** (удалено 1,4%)
   - В отчёте: Drug удалить не жалко (в исходном исследовании препарат не повлиял на выживаемость); потеря Ascites — ограничение (клинически важный признак); у Cholesterol и Tryglicerides reliability ≈ .67–.68, треть значений — медиана (альтернатива: удалить и эти колонки)
-- **Лимит 10% — на всё вместе:** пропуски + выбросы (±3.29 SD). Должно остаться **≥ ~377 строк из 418**. Уточнить у преподавателя, к чему относится лимит.
-- **Выбросы: решение (14.12.2026).** Удаление строк по ±3.29 SD, как на уроке, убрало бы 47 строк (вместе со Stage 53 = 12,7% > 10%), а среди них 66% умерших против 35% в остальных данных. Поэтому **Clip Values → Threshold** (сл. 72): 54 значения заменены на ±3.29, строк остаётся 412. Подробно: [pipeline_steps/10_clip_values.md](pipeline_steps/10_clip_values.md)
+- **Лимит 5–10% (со слов преподавателя) — на всё вместе:** пропуски + выбросы (±3.29 SD). Для сравнения, на уроке: 205 → 203 (пропуски) → 198 (выбросы), удалено 7 = 3,4%.
+- **Выбросы: решение (14.12.2026), hypothesis-driven (сл. 48, 76).** Удаление во всех признаках убрало бы 47 строк (вместе со Stage 53 = 12,7% > лимита). Поэтому: в числовых признаках гипотезы (Bilirubin, Albumin, Prothrombin) выбросы **удаляем** → 12 строк, итого 418 → **400** (4,3%); в Cholesterol, Copper, Alk_Phos, SGOT, Tryglicerides **Clip → Threshold** (37 значений). Подробно: [pipeline_steps/10_remove_outliers_hypothesis.md](pipeline_steps/10_remove_outliers_hypothesis.md), [11_clip_values_threshold.md](pipeline_steps/11_clip_values_threshold.md)
+- **Гипотеза (черновик, 14.12.2026):** по Dickson et al. (1989) смерть пациента связана с Age, Bilirubin, Albumin, Prothrombin, Edema. Проверка: попадут ли они в топ Filter Based Feature Selection и в важные признаки модели. Источник прочитать самостоятельно
 - **Весь пайплайн по шагам** (что, как, что изменилось, зачем): папка [pipeline_steps/](pipeline_steps/README.md). Цифры посчитаны заранее в Python: [analysis/pipeline_check.py](analysis/pipeline_check.py)
 
 ## Этапы работы

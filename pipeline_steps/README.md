@@ -18,10 +18,12 @@ cirrhosis.csv (418 × 20)
 07 Select Columns in Dataset #2               412 × 14   убрали Status-C, Status-CL
 08 Edit Metadata #2                           412 × 14   Status-D → Died (categorical) = target
 09 Normalize Data (ZScore)                    412 × 14   8 признаков с выбросами → z-score
-10 Clip Values (±3.29 → Threshold)            412 × 14   54 экстремальных значения → граница ±3.29
- ├─► 11 Summarize Data                        ← проверка: пропусков 0, |z| ≤ 3.29
+10 Clip Values #1 (→ Missing)                 412 × 14   выбросы в Bilirubin, Albumin, Prothrombin → пусто
+   + Clean Missing Data #3 (Remove row)       400 × 14   удалили 12 строк с выбросами (гипотеза)
+11 Clip Values #2 (±3.29 → Threshold)         400 × 14   остальные 5 признаков: 37 значений → граница ±3.29
+ ├─► 12 Summarize Data                        ← проверка: пропусков 0, |z| ≤ 3.29
  ▼
-12 Filter Based Feature Selection (Chi-squared, top 8)   412 × 9  → дальше Split Data и модель
+13 Filter Based Feature Selection (Chi-squared, top 8)   400 × 9  → дальше Split Data и модель
 ```
 
 ## Файлы
@@ -38,9 +40,10 @@ cirrhosis.csv (418 × 20)
 | 07 | [07_select_columns_2.md](07_select_columns_2.md) | Select Columns in Dataset #2 |
 | 08 | [08_edit_metadata_target.md](08_edit_metadata_target.md) | Edit Metadata #2: target `Died` |
 | 09 | [09_normalize_data.md](09_normalize_data.md) | Normalize Data (Z-score) |
-| 10 | [10_clip_values.md](10_clip_values.md) | Clip Values: выбросы |
-| 11 | [11_summarize_after_preparation.md](11_summarize_after_preparation.md) | Summarize Data (после подготовки) |
-| 12 | [12_feature_selection.md](12_feature_selection.md) | Filter Based Feature Selection |
+| 10 | [10_remove_outliers_hypothesis.md](10_remove_outliers_hypothesis.md) | Clip Values #1 + Clean Missing Data #3: удаление выбросов (гипотеза) |
+| 11 | [11_clip_values_threshold.md](11_clip_values_threshold.md) | Clip Values #2: остальные выбросы → порог |
+| 12 | [12_summarize_after_preparation.md](12_summarize_after_preparation.md) | Summarize Data (после подготовки) |
+| 13 | [13_feature_selection.md](13_feature_selection.md) | Filter Based Feature Selection |
 
 ## Итог по строкам и колонкам
 
@@ -51,14 +54,15 @@ cirrhosis.csv (418 × 20)
 | 03 Clean Missing (Stage) | 412 | 14 | 6 (1,4%) |
 | 06 Convert to Indicator Values | 412 | 16 | 6 |
 | 08 Edit Metadata #2 | 412 | 14 | 6 |
-| 10 Clip Values | 412 | 14 | **6 (1,4%), лимит 10% соблюдён** |
-| 12 Feature Selection | 412 | 9 (8 признаков + `Died`) | 6 |
+| 10 Удаление выбросов (гипотеза) | 400 | 14 | 18 (4,3%) |
+| 11 Clip Values #2 | 400 | 14 | **18 (4,3%), лимит 5–10% соблюдён** |
+| 13 Feature Selection | 400 | 9 (8 признаков + `Died`) | 18 |
 
 ## Главные решения (коротко)
 
 1. **Target `Died`:** 1 = умер (D), 0 = жив (C или CL). CL всего 25 случаев, поэтому не делаем 3 класса. → шаги 06–08
 2. **Пропуски:** удаляем 4 категориальные колонки (по 25% пропусков), в 7 числовых ставим медиану, удаляем 6 строк без Stage. → шаги 02–04
-3. **Выбросы:** не удаляем строки, а заменяем значения на границу ±3.29 SD (Clip Values → Threshold). Если удалять, как на уроке, ушло бы 47 строк (вместе с Stage 12,7% > 10%), а среди них 66% умерших против 35% в остальных данных. Модель потеряла бы самых тяжёлых пациентов. → шаги 09–10
+3. **Выбросы (hypothesis-driven, сл. 48 и 76):** гипотеза из исследования Mayo Clinic: смерть предсказывают Age, Bilirubin, Albumin, Prothrombin, Edema. В числовых признаках гипотезы выбросы **удаляем, как на уроке** (12 строк). В остальных 5 признаках **ограничиваем порогом** ±3.29 (Clip Values → Threshold, сл. 72). Если удалять выбросы во всех признаках, ушло бы 53 строки из 418 (12,7%) — больше лимита преподавателя 5–10%. Для сравнения: на уроке удалили 7 строк из 205 (3,4%), из них 5 из-за выбросов. → шаги 09–11
 4. **Нормализуем только 8 признаков с выбросами**, Age и Platelets не трогаем (слайды 62–63). → шаг 09
 5. **Feature selection: Chi-squared**, потому что target категориальный и Pearson не подходит (слайд 93). → шаг 12
 

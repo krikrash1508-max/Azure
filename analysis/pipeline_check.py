@@ -31,6 +31,10 @@ NUMERIC = ["Age", "Bilirubin", "Cholesterol", "Albumin", "Copper", "Alk_Phos",
 MEDIAN_COLS = ["Cholesterol", "Tryglicerides", "Copper", "Alk_Phos", "SGOT",
                "Platelets", "Prothrombin"]
 Z_LIMIT = 3.29
+# Гипотеза (Dickson et al., 1989): смерть предсказывают Age, Bilirubin, Albumin, Prothrombin, Edema.
+# Выбросы в числовых признаках гипотезы удаляем (как на уроке), в остальных ограничиваем порогом.
+HYPOTHESIS = ["Bilirubin", "Albumin", "Prothrombin"]
+OTHER_CLIP = ["Cholesterol", "Copper", "Alk_Phos", "SGOT", "Tryglicerides"]
 
 
 def header(title):
@@ -151,27 +155,39 @@ outlier_rows = (z_all[to_norm].abs() > Z_LIMIT).any(axis=1)
 print(f"Строк хотя бы с одним выбросом: {outlier_rows.sum()} из {len(df)}")
 print("Доля умерших: среди строк с выбросами %.0f%%, в остальных %.0f%%" % (
     100 * df.loc[outlier_rows, "Died"].mean(), 100 * df.loc[~outlier_rows, "Died"].mean()))
-print("Если бы удаляли строки, как на уроке: осталось бы", len(df) - outlier_rows.sum(),
-      f"строк, всего удалено {418 - (len(df) - outlier_rows.sum())} из 418 "
-      f"({100 * (418 - (len(df) - outlier_rows.sum())) / 418:.1f}%) — больше лимита 10%")
+print("Если бы удаляли строки по всем признакам, как на уроке: всего удалено",
+      6 + int(outlier_rows.sum()), "из 418 (%.1f%%) — больше лимита" % (100 * (6 + outlier_rows.sum()) / 418))
 df[to_norm] = z_all[to_norm]
 
-# ---------------------------------------------- 10. Clip Values
-header("10. Clip Values: ClipPeaksAndSubpeaks ±3.29 → Threshold")
-before = df[to_norm].copy()
-df[to_norm] = df[to_norm].clip(lower=-Z_LIMIT, upper=Z_LIMIT)
-changed = (before != df[to_norm]).sum()
-print("Заменено значений:", changed.to_dict(), "| всего:", int(changed.sum()))
-shape(df, "после Clip Values")
-print(df[to_norm].describe().loc[["min", "max", "mean", "std"]].round(2))
+# ------------------------------ 10. Clip Values #1 (Missing) + Clean Missing #3
+header("10. Clip Values #1 (признаки гипотезы → Missing) + Clean Missing Data #3 (Remove entire row)")
+print("Числовые признаки гипотезы:", HYPOTHESIS, "| в Age выбросов нет, его не трогаем")
+hyp_out = (df[HYPOTHESIS].abs() > Z_LIMIT)
+print("Выбросов по признакам:", hyp_out.sum().to_dict())
+rm = hyp_out.any(axis=1)
+print(f"Удаляем строк: {rm.sum()} | умерших среди них: {int(df.loc[rm, 'Died'].sum())} "
+      f"({100 * df.loc[rm, 'Died'].mean():.0f}%)")
+df = df[~rm].reset_index(drop=True)
+shape(df, "после удаления выбросов")
+print(f"Всего удалено с начала: {418 - len(df)} из 418 ({100 * (418 - len(df)) / 418:.1f}%)")
+print("Died:", df["Died"].value_counts().to_dict(), "| доля умерших: %.1f%%" % (100 * df["Died"].mean()))
 
-# ---------------------------------------------- 11. Summarize после подготовки
-header("11. Summarize Data (подготовленные данные)")
+# ---------------------------------------------- 11. Clip Values #2 (Threshold)
+header("11. Clip Values #2: остальные признаки, ±3.29 → Threshold")
+before = df[OTHER_CLIP].copy()
+df[OTHER_CLIP] = df[OTHER_CLIP].clip(lower=-Z_LIMIT, upper=Z_LIMIT)
+changed = (before != df[OTHER_CLIP]).sum()
+print("Заменено значений:", changed.to_dict(), "| всего:", int(changed.sum()),
+      "| в строках:", int((before != df[OTHER_CLIP]).any(axis=1).sum()))
+shape(df, "после Clip Values #2")
+
+# ---------------------------------------------- 12. Summarize после подготовки
+header("12. Summarize Data (подготовленные данные)")
 s2 = summarize(df)
 print(s2[["Count", "Missing", "Min", "Max", "Mean", "SD", "Median", "Skew", "Kurt", "Unique"]])
 
-# -------------------------------------- 12. Filter Based Feature Selection
-header("12. Feature selection (приблизительно; в Azure цифры будут другие)")
+# -------------------------------------- 13. Filter Based Feature Selection
+header("13. Feature selection (приблизительно; в Azure цифры будут другие)")
 X = df.drop(columns="Died").copy()
 y = df["Died"]
 for c in ["Sex", "Edema"]:
@@ -191,5 +207,5 @@ res = pd.DataFrame({"ChiSq": chi.round(1), "p": p.round(4), "MutualInfo": mi.rou
                     "r с Died": point_biserial.round(2)}, index=X.columns)
 res = res.sort_values("MutualInfo", ascending=False)
 print(res)
-print("\nТоп-6 по Mutual Information:", list(res.index[:6]))
-print("Топ-6 по Chi-squared:", list(res.sort_values("ChiSq", ascending=False).index[:6]))
+print("\nТоп-8 по Mutual Information:", list(res.index[:8]))
+print("Топ-8 по Chi-squared:", list(res.sort_values("ChiSq", ascending=False).index[:8]))
