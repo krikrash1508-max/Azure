@@ -51,7 +51,9 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - 418 пациентов × 17 признаков, есть пропуски (NA)
 - Источник: исследование первичного билиарного цирроза в Mayo Clinic, 1974–1984
 - Target: `Status` — D (умер), C (цензурирован, жив), CL (жив благодаря трансплантации печени)
-- Задача: классификация. Вариант: свести к бинарной D против C/CL
+- Задача: **бинарная классификация** (решено 14.12.2026): новый target `Died` = 1, если `Status` = D, иначе 0 (C и CL = «жив»)
+  - Почему не 3 класса: CL очень мало (~25 из 418, ~6%, после удаления пропусков ещё меньше), модель почти не будет его предсказывать; CL по смыслу = жив на момент трансплантации; Two-Class даёт вероятность 0–1, ROC и AUC (занятие 9)
+  - Обоснование объединения C + CL записать в отчёт
 - Перед использованием прочитать исходную статью на странице UCI (Dickson et al., 1989) и проверить её самостоятельно
 
 ## Пайплайн в Azure (по образцу занятий 7–8)
@@ -67,20 +69,24 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] (доп.) связи между переменными
 
 ### 2. Data preparation (модули Azure)
-- [ ] **Clean Missing Data**: числовые заменить на mean/median, категориальные удалить строки
+- [ ] **Пропуски (решено 14.12.2026, см. «Что важно для проекта»):**
+  - [ ] **Select Columns in Dataset**: удалить колонки Drug, Ascites, Hepatomegaly, Spiders (по 106 пропусков, 25%)
+  - [ ] **Clean Missing Data** → *Replace with median*: Cholesterol, Tryglicerides, Copper, Alk_Phos, SGOT, Platelets, Prothrombin
+  - [ ] **Clean Missing Data** → *Remove entire row*: Stage (6 строк) → 412 строк
 - [ ] **Edit Metadata**: string → categorical, правильные типы, переименование
 - [ ] **Normalize Data** (Z-score) для выбранных переменных, затем **Clip Values** (±3.29 SD → missing) и удаление строк с выбросами
 - [ ] (по необходимости) **Convert to Indicator Values** (dummy coding), **Group Data into Bins**
-- [ ] **Select Columns in Dataset**, оставить нужные колонки
+- [ ] **Target через dummy coding** (решено 14.12.2026, только модули с урока): Edit Metadata (`Status` → categorical) → **Convert to Indicator Values** (`Status` → `Status-C`, `Status-CL`, `Status-D`) → Select Columns оставляет `Status-D` = target (1 = умер, 0 = C/CL) → в конце Edit Metadata: переименовать в `Died`, categorical
+- [ ] **Select Columns in Dataset**, оставить нужные колонки; убрать `Status`, `ID` и `N_Days` (утечка информации о target)
 - [ ] Записать, сколько строк и колонок осталось после каждого шага
 
 ### 3. Feature selection
-- [ ] **Filter Based Feature Selection**: Pearson для числового target (регрессия) или другой метод для категориального target (например, Chi-squared или Mutual Information)
+- [ ] **Filter Based Feature Selection**: Pearson для числового target (регрессия) или другой метод для категориального target (например, Chi-squared или Mutual Information). У нас target `Died`
 - [ ] Интерпретировать коэффициенты, выбрать топ-N признаков, указать итоговый размер датасета
 
 ### 4. Modelling & evaluation
 - [ ] **Split Data** (например, 70/30)
-- [ ] Алгоритм: **Linear Regression** / **Boosted Decision Tree Regression** или **Two-Class Logistic Regression** / **Two-Class Boosted Decision Tree**
+- [ ] Алгоритм: **Two-Class Logistic Regression** / **Two-Class Boosted Decision Tree** (target `Died`)
 - [ ] **Train Model** → **Score Model** → **Evaluate Model**
 - [ ] Метрики. Регрессия: MAE, RMSE, R². Классификация: Accuracy, Precision, Recall, F1, AUC, confusion matrix
 - [ ] Интерпретация: подтвердилась ли гипотеза, есть ли бизнес-ценность
@@ -111,10 +117,17 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 | 12 | Скриншот пайплайна (Course Req. п. 4) | Полностраничный, все модули с зелёными галочками | — |
 
 ### Что важно для нашего проекта (Cirrhosis)
-- **Pearson не подходит:** target `Status` категориальный, а слайд 93 требует для этого случая другой метод. В Filter Based Feature Selection берём **Chi-squared** или **Mutual Information**.
+- **Target бинарный:** `Died` (D против C/CL), см. раздел «Датасет».
+- **Pearson не подходит:** target `Died` категориальный, а слайд 93 требует для этого случая другой метод. В Filter Based Feature Selection берём **Chi-squared** или **Mutual Information**.
 - **Анализ exploratory:** выбросы проверяем во **всех** числовых переменных, а не в двух, как в примере (сл. 76).
 - **Нормализуем выборочно:** не всё подряд, а только где есть сильные выбросы (сл. 62–63).
-- **Пропуски:** у ~106 пациентов нет почти всех клинических признаков. Решение по ним (скорее всего, удалить строки) надо отдельно описать и обосновать, в отчёте указать, сколько строк осталось.
+- **Пропуски в `cirrhosis.csv` (zip с UCI) записаны как `NA`** (проверено 14.12.2026): Cholesterol 134, Tryglicerides 136, Copper 108, Drug/Ascites/Hepatomegaly/Spiders/Alk_Phos/SGOT 106, Platelets 11, Stage 6, Prothrombin 2. После загрузки проверить в Summarize Data, что Azure считает их пропусками, а колонки числовыми. (Прямая ссылка data.csv на UCI — другая версия, там `NaN`/`NaNN`; её не используем.)
+- **Пропуски: решение (14.12.2026).** Ограничение курса (со слов преподавателя, уточнить): удалять **не больше 10% строк**, поэтому 106 строк (25%) не удаляем. По слайду 52 (занятие 7–8): если в категориальной колонке много пропусков, удаляют колонку, а не строки; числовые заменяют (слайд 53).
+  - **Drug, Ascites, Hepatomegaly, Spiders** (категориальные, по 106 пропусков, reliability ≈ .75) → удалить колонки
+  - **Cholesterol (134), Tryglicerides (136), Copper (108), Alk_Phos (106), SGOT (106), Platelets (11), Prothrombin (2)** → заменить **медианой**: у этих признаков правосторонняя асимметрия, медиана устойчива к выбросам (занятие 4). Проверить skewness в Summarize Data
+  - **Stage (6)** → удалить строки → **412 строк** (удалено 1,4%)
+  - В отчёте: Drug удалить не жалко (в исходном исследовании препарат не повлиял на выживаемость); потеря Ascites — ограничение (клинически важный признак); у Cholesterol и Tryglicerides reliability ≈ .67–.68, треть значений — медиана (альтернатива: удалить и эти колонки)
+- **Лимит 10% — на всё вместе:** пропуски + выбросы (±3.29 SD). Должно остаться **≥ ~377 строк из 418**. Уточнить у преподавателя, к чему относится лимит.
 
 ## Этапы работы
 
