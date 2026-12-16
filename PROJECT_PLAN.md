@@ -92,6 +92,12 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] Метрики. Регрессия: MAE, RMSE, R². Классификация: Accuracy, Precision, Recall, F1, AUC, confusion matrix
 - [ ] Интерпретация: подтвердилась ли гипотеза, есть ли бизнес-ценность
 - [ ] Теория ML для обоснования (занятие 9, `materials/text/DATA MINING 9.txt`): supervised → classification; критерии выбора алгоритма (accuracy, training time, linearity, parameters, features); overfitting = сравнение train vs test; модель выдаёт вероятность 0–1. Подробно — в [REPORT_CHECKLIST.md](REPORT_CHECKLIST.md), раздел 6
+- [ ] Занятие 10 (17.12.2026, `materials/text/DATA MINING 10.txt`) — **Linear Regression**, это регрессия, а не наша классификация. Что берём для проекта:
+  - цепочку Split Data → Train Model → Score Model → Evaluate Model (она одинакова для регрессии и классификации; меняются только модуль алгоритма и метрики в Evaluate)
+  - на занятии Split **75/25**, у нас в плане 70/30 — выбрать на шаге Split Data и обосновать; Random seed фиксирует случайное разбиение (сл. 24)
+  - для отчёта: критерии выбора алгоритма (сл. 8), зачем train/test — overfitting (сл. 22–23)
+  - не берём: Linear Regression и метрики MAE/RMSE/R² — target `Died` категориальный
+  - домашнее задание занятия 10 (King County, цены домов, `materials/Class10_*`) — отдельная задача, к проекту не относится
 
 ### 5. Скриншот всего пайплайна (все галочки зелёные) → в отчёт
 Требование курса (Course Requirements, п. 4): один полностраничный скриншот как доказательство, что пайплайн выполняется без ошибок.
