@@ -1,6 +1,6 @@
 # King County: что мне сделать
 
-Домашка занятия 10 (Linear Regression), сдаётся с отчётом. Срок: **уточнить** и вписать сюда.
+Домашка занятия 10 (Linear Regression), **для себя, не сдаётся**. Готовый отчёт: [REPORT.md](REPORT.md), каркас для самостоятельной попытки: [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md).
 Подробные настройки каждого модуля: [README.md](README.md), раздел 4 (номера шагов те же).
 
 ## A. Собрать pipeline в Azure
