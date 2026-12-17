@@ -165,6 +165,7 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
   - [ ] (по желанию) Проверка overfitting в Azure: Score Model на train (левый выход Split Data) + второй Evaluate; сравнить AUC train и test
   - [ ] Дата на титуле: сейчас 22-01-2027, сдача 05-02-2027 — решить, какую ставить
   - [ ] Консультация 20/21.01: показать пайплайн и результаты
+  - [ ] **Перед отправкой вписать на титул своё имя и студенческий ID** (в файлах проекта стоит «Name Surname» без ID, потому что репозиторий на GitHub публичный)
   - [ ] Отправить отчёт до 05.02 на jmanko@kozminski.edu.pl
 
 **Домашка King County (занятие 10):** для себя, не сдаётся. Готово: пайплайн в Azure (MAE 75 058, R² 0.834), полный отчёт `homework_kc/REPORT.docx`, короткий отчёт на простом английском без Python-графиков `homework_kc/REPORT_SHORT.docx`, каркас `homework_kc/REPORT_TEMPLATE.md`.
