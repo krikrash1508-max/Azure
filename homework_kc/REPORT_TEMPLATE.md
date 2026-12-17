@@ -1,7 +1,8 @@
 # House Sales in King County, USA: Predicting House Prices with Linear Regression
 
 > **Каркас для самостоятельной попытки.** Под каждым заголовком: что написать (по-русски, курсивом), цифры-подсказки и место для текста на английском.
-> Готовый вариант для сравнения: [REPORT.md](REPORT.md). Лучше открывать его **после** того, как напишете свой.
+> Титульный лист: возьмите первую страницу из REPORT.docx и впишите своё имя и номер студента.
+> Готовый вариант для сравнения: [REPORT.docx](REPORT.docx) (или [REPORT.md](REPORT.md)). Лучше открывать его **после** того, как напишете свой.
 > Все цифры: [README.md](README.md). Скриншоты: папка `screenshots/`.
 
 ---
@@ -118,6 +119,21 @@ _Your text:_
 
 ## 5. Model
 
+### 5.1 Choice of algorithm
+*Почему Linear Regression подходит: пройтись по критериям выбора алгоритма с лекции 10 (сл. 8): accuracy, training time, linearity, number of parameters, number of features.*
+
+_Your text:_
+
+
+
+### 5.2 How Linear Regression works
+*Формула price = b0 + b1·x1 + … + bn·xn + ε; что такое intercept, вес, residual; что делает Ordinary Least Squares (сл. 15–19).*
+
+_Your text:_
+
+
+
+### 5.3–5.4 Pipeline and Split Data
 *Скриншот пайплайна. Настройки Split Data: доли, seed, зачем test set (overfitting), зачем seed (воспроизводимость), почему без stratified. Как работает Linear Regression одной-двумя фразами.*
 
 Подсказки: 75/25 · seed 123 · train 15,894 / test 5,298 · OLS, intercept
@@ -155,9 +171,20 @@ _Your text:_
 ### The Scored Labels column
 *What it does and how it behaves: что это за колонка, сравнить с настоящей price (mean, SD, min, max), где модель ошибается сильнее, есть ли невозможные значения.*
 
-Подсказки: mean 510,294 vs 508,824 · SD 240,899 vs 264,151 · max 1.45 M vs 1.74 M · min **−128,799** · дом 775,000 → 571,424
+Подсказки: ошибка по диапазонам цены: до 300k ≈ 57,000 $, больше 1 M ≈ 253,000 $ (занижает на ≈ 241,000 $) · mean 510,294 vs 508,824 · SD 240,899 vs 264,151 · max 1.45 M vs 1.74 M · min **−128,799** · дом 775,000 → 571,424
 
-![Scored Labels](screenshots/scored_labels.webp)
+![Scored Labels](screenshots/scored_labels.png)
+
+_Your text:_
+
+
+
+---
+
+### 6.4 Which features drive the price (optional)
+*Какие признаки сильнее всего влияют на цену и в какую сторону (веса модели).*
+
+Подсказки (Python-копия модели): waterfront +276,331 $ · grade +60,281 $ за ступень · view +41,179 $ · sqft_living +115 $ за sqft · bedrooms −8,388 $ · zipcode 98039 до +801,714 $
 
 _Your text:_
 
