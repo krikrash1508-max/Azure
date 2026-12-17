@@ -1,0 +1,49 @@
+Данные: 400 строк, признаки: ['Bilirubin', 'Prothrombin', 'Copper', 'Stage', 'Albumin', 'Edema', 'Age', 'SGOT']
+Died: {0: 252, 1: 148} | доля умерших 37.0%
+
+=== Одно разбиение 70/30, stratified по Died, seed 123 ===
+Train: 280 строк (умерших 104), Test: 120 строк (умерших 44)
+
+Logistic Regression
+  Test : {'Accuracy': 0.767, 'Precision': 0.682, 'Recall': 0.682, 'F1': 0.682, 'AUC': np.float64(0.834)}
+  Train: {'Accuracy': 0.807, 'Precision': 0.812, 'Recall': 0.625, 'F1': 0.707, 'AUC': np.float64(0.862)} ← сравнить с test: overfitting?
+  Confusion matrix (test): TP 30, FN 14, FP 14, TN 62
+
+Boosted Decision Tree
+  Test : {'Accuracy': 0.725, 'Precision': 0.617, 'Recall': 0.659, 'F1': 0.637, 'AUC': np.float64(0.807)}
+  Train: {'Accuracy': 1.0, 'Precision': 1.0, 'Recall': 1.0, 'F1': 1.0, 'AUC': np.float64(1.0)} ← сравнить с test: overfitting?
+  Confusion matrix (test): TP 29, FN 15, FP 18, TN 58
+
+=== Среднее по 50 случайным разбиениям 70/30 (насколько результат зависит от разбиения) ===
+                       Accuracy  Precision  Recall     F1    AUC  Train AUC
+Model                                                                      
+Boosted Decision Tree     0.772      0.707   0.654  0.676  0.818      1.000
+Logistic Regression       0.786      0.775   0.597  0.670  0.842      0.855
+
+SD:
+                       Accuracy  Precision  Recall     F1    AUC  Train AUC
+Model                                                                      
+Boosted Decision Tree     0.031      0.052   0.080  0.052  0.037      0.000
+Logistic Regression       0.032      0.071   0.082  0.058  0.041      0.017
+
+=== Logistic Regression: влияние порога (среднее по 50 разбиениям) ===
+           Accuracy  Precision  Recall     F1
+Threshold                                    
+0.3           0.753      0.631   0.799  0.703
+0.4           0.780      0.701   0.707  0.700
+0.5           0.786      0.775   0.597  0.670
+
+=== Logistic Regression на всех 400 строках: веса (признаки в z-score, кроме Stage/Edema) ===
+Edema_Y        0.954
+Bilirubin      0.869
+Prothrombin    0.832
+Copper         0.447
+SGOT           0.433
+Stage          0.218
+Edema_S        0.199
+Albumin       -0.031
+Age            0.000
+dtype: float64
+Unscaled: Age, Stage. Age в днях → вес на 1 год = вес × 365.25: 0.06
+
+Baseline «все живы»: Accuracy = 0.630, Recall = 0 → Accuracy одна не годится

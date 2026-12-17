@@ -1,4 +1,4 @@
-# Пайплайн Cirrhosis в Azure ML Designer: от загрузки данных до feature selection
+# Пайплайн Cirrhosis в Azure ML Designer: от загрузки данных до оценки модели
 
 В этой папке описан каждый модуль пайплайна, **в том порядке, как он стоит на холсте Azure** (в скобках — имя модуля на холсте): **что делаем, как настроить в Azure, что изменилось и зачем**.
 Цифры заранее посчитаны в Python ([analysis/pipeline_check.py](../analysis/pipeline_check.py), вывод в [analysis/output.txt](../analysis/output.txt)), чтобы потом сверить их с Azure.
@@ -23,8 +23,17 @@ cirrhosis.csv (418 × 20)
 11 Clip Values #2 (±3.29 → Threshold)         400 × 14   остальные 5 признаков: 37 значений → граница ±3.29
  ├─► 12 Summarize Data                        ← проверка: пропусков 0, |z| ≤ 3.29
  ▼
-13 Filter Based Feature Selection (Chi-squared, top 8)   400 × 9  → дальше Split Data и модель
+13 Filter Based Feature Selection (Chi-squared, top 8)   400 × 9
+ ▼
+14 Split Data (0.7, stratified по Died, seed 123)   train 280 │ test 120
+ │                                                         │
+15A Two-Class Logistic Regression ─► 16 Train Model #1 ◄── train ──► 17 Score Model #1 ◄── test
+15B Two-Class Boosted Decision Tree ─► 16 Train Model #2 ◄── train ──► 17 Score Model #2 ◄── test
+                                                                      │
+18 Evaluate Model (левый вход: LR, правый: BDT)  ◄───────────────────────┘
 ```
+
+ML-цифры заранее посчитаны в [analysis/ml_check.py](../analysis/ml_check.py), вывод в [analysis/ml_output.txt](../analysis/ml_output.txt).
 
 ## Файлы
 
@@ -44,6 +53,11 @@ cirrhosis.csv (418 × 20)
 | 11 | [11_clip_values_threshold.md](11_clip_values_threshold.md) | Clip Values #2: остальные выбросы → порог |
 | 12 | [12_summarize_after_preparation.md](12_summarize_after_preparation.md) | Summarize Data (после подготовки) |
 | 13 | [13_feature_selection.md](13_feature_selection.md) | Filter Based Feature Selection |
+| 14 | [14_split_data.md](14_split_data.md) | Split Data 70/30, stratified |
+| 15 | [15_two_class_models.md](15_two_class_models.md) | Two-Class Logistic Regression + Two-Class Boosted Decision Tree |
+| 16 | [16_train_model.md](16_train_model.md) | Train Model ×2 |
+| 17 | [17_score_model.md](17_score_model.md) | Score Model ×2 (Scored Labels, Scored Probabilities) |
+| 18 | [18_evaluate_model.md](18_evaluate_model.md) | Evaluate Model: сравнение двух моделей |
 
 ## Итог по строкам и колонкам
 
@@ -57,6 +71,7 @@ cirrhosis.csv (418 × 20)
 | 10 Удаление выбросов (гипотеза) | 400 | 14 | 18 (4,3%) |
 | 11 Clip Values #2 | 400 | 14 | **18 (4,3%), лимит 5–10% соблюдён** |
 | 13 Feature Selection | 400 | 9 (8 признаков + `Died`) | 18 |
+| 14 Split Data | 280 train / 120 test | 9 | 18 |
 
 ## Главные решения (коротко)
 
