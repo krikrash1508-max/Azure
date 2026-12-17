@@ -63,9 +63,9 @@ def metrics(y_true, prob, thr=0.5):
     }
 
 
-# ---------------------------------------------------------------- одно разбиение 70/30
-print("\n=== Одно разбиение 70/30, stratified по Died, seed 123 ===")
-Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=123)
+# ---------------------------------------------------------------- одно разбиение 75/25
+print("\n=== Одно разбиение 75/25, stratified по Died, seed 123 ===")
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, stratify=y, random_state=123)
 print(f"Train: {len(ytr)} строк (умерших {ytr.sum()}), Test: {len(yte)} строк (умерших {yte.sum()})")
 for name, make in MODELS.items():
     m = make().fit(Xtr, ytr)
@@ -78,10 +78,10 @@ for name, make in MODELS.items():
     print(f"  Confusion matrix (test): TP {tp}, FN {fn}, FP {fp}, TN {tn}")
 
 # ---------------------------------------------------------------- 50 разбиений
-print("\n=== Среднее по 50 случайным разбиениям 70/30 (насколько результат зависит от разбиения) ===")
+print("\n=== Среднее по 50 случайным разбиениям 75/25 (насколько результат зависит от разбиения) ===")
 rows = []
 for seed in range(50):
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=seed)
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, stratify=y, random_state=seed)
     for name, make in MODELS.items():
         m = make().fit(Xtr, ytr)
         r = metrics(yte, m.predict_proba(Xte)[:, 1])
@@ -97,7 +97,7 @@ print(res.std().round(3))
 print("\n=== Logistic Regression: влияние порога (среднее по 50 разбиениям) ===")
 thr_rows = []
 for seed in range(50):
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=seed)
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, stratify=y, random_state=seed)
     prob = MODELS["Logistic Regression"]().fit(Xtr, ytr).predict_proba(Xte)[:, 1]
     for thr in (0.3, 0.4, 0.5):
         r = metrics(yte, prob, thr)

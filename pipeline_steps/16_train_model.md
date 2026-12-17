@@ -1,14 +1,20 @@
 # 16. Train Model (×2): обучение
 
 ## Что делаем
-Каждый алгоритм учится на train-части (280 строк): находит, как признаки связаны с `Died`.
+Каждый алгоритм учится на train-части (300 строк): находит, как признаки связаны с `Died`.
 
 ## Как (в Azure)
-Ставим **два** модуля Train Model, по одному на алгоритм.
-1. **Train Model #1**: левый вход ← Two-Class Logistic Regression (шаг 15A), правый вход ← **левый** выход Split Data (train).
-2. **Train Model #2**: левый вход ← Two-Class Boosted Decision Tree (шаг 15B), правый вход ← тот же левый выход Split Data.
-3. В обоих: **Label column: `Died`**.
-4. Model explanations: можно оставить ✗.
+Слева **Model Training → Train Model**. Ставим **два** модуля, по одному на алгоритм. У Train Model **два входа** сверху и **один выход** снизу.
+
+| Модуль | Левый вход (Untrained model) | Правый вход (Dataset) |
+|---|---|---|
+| **Train Model #1** | выход Two-Class Logistic Regression | **левый** выход Split Data (train) |
+| **Train Model #2** | выход Two-Class Boosted Decision Tree | **левый** выход Split Data (train) |
+
+Из одного левого выхода Split Data тянем **две стрелки**, это нормально.
+
+Настройки (в обоих): **Label column → Edit column → `Died`** → Save. Model explanations: можно оставить ✗.
+Выход (Trained model) → **левый** вход Score Model (шаг 17).
 
 ## Что изменилось
 Данные не меняются. Выход — **обученная модель** (Trained model).
@@ -22,4 +28,4 @@
 Веса (Bilirubin, Prothrombin, Copper, SGOT, Albumin — в z-score, на 1 SD): **Edema = Y** (+0.95), **Bilirubin** (+0.87), **Prothrombin** (+0.83), Copper (+0.45), SGOT (+0.43), Stage (+0.22 на 1 стадию). **Age** не нормализован и записан в днях, поэтому вес на день выглядит как 0.000, а на 1 год это +0.06, на 10 лет +0.6: возраст заметно влияет. **Albumin** получает почти 0 (−0.03): когда в модели уже есть остальные признаки, он мало что добавляет (возможно, потому что связан с ними, это надо проверить). Знак + = выше значение → выше риск смерти.
 
 ## Для отчёта
-Label column `Died`, обучение на 280 строках. Если в отчёт брать веса Logistic Regression — с оговоркой, что числа из Azure.
+Label column `Died`, обучение на 300 строках. Если в отчёт брать веса Logistic Regression — с оговоркой, что числа из Azure.
