@@ -86,15 +86,15 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] Интерпретировать коэффициенты, выбрать топ-N признаков, указать итоговый размер датасета
 
 ### 4. Modelling & evaluation
-- [ ] **Split Data** (например, 70/30)
-- [ ] Алгоритм: **Two-Class Logistic Regression** / **Two-Class Boosted Decision Tree** (target `Died`)
-- [ ] **Train Model** → **Score Model** → **Evaluate Model**
-- [ ] Метрики. Регрессия: MAE, RMSE, R². Классификация: Accuracy, Precision, Recall, F1, AUC, confusion matrix
-- [ ] Интерпретация: подтвердилась ли гипотеза, есть ли бизнес-ценность
+- [x] **Split Data** 0.75, stratified по `Died` (решено 17.12.2026, как на занятии)
+- [x] Алгоритм: **Two-Class Logistic Regression** / **Two-Class Boosted Decision Tree** (target `Died`)
+- [x] **Train Model** → **Score Model** → **Evaluate Model**
+- [x] Метрики. Регрессия: MAE, RMSE, R². Классификация: Accuracy, Precision, Recall, F1, AUC, confusion matrix
+- [x] Интерпретация: подтвердилась ли гипотеза, есть ли бизнес-ценность
 - [ ] Теория ML для обоснования (занятие 9, `materials/text/DATA MINING 9.txt`): supervised → classification; критерии выбора алгоритма (accuracy, training time, linearity, parameters, features); overfitting = сравнение train vs test; модель выдаёт вероятность 0–1. Подробно — в [REPORT_CHECKLIST.md](REPORT_CHECKLIST.md), раздел 6
 - [ ] Занятие 10 (17.12.2026, `materials/text/DATA MINING 10.txt`) — **Linear Regression**, это регрессия, а не наша классификация. Что берём для проекта:
   - цепочку Split Data → Train Model → Score Model → Evaluate Model (она одинакова для регрессии и классификации; меняются только модуль алгоритма и метрики в Evaluate)
-  - на занятии Split **75/25**, у нас в плане 70/30 — выбрать на шаге Split Data и обосновать; Random seed фиксирует случайное разбиение (сл. 24)
+  - на занятии Split **75/25** — взяли так же (17.12.2026); Random seed фиксирует случайное разбиение (сл. 24)
   - для отчёта: критерии выбора алгоритма (сл. 8), зачем train/test — overfitting (сл. 22–23)
   - не берём: Linear Regression и метрики MAE/RMSE/R² — target `Died` категориальный
   - домашнее задание занятия 10 (King County, цены домов, `materials/Class10_*`) — отдельная задача со своим отчётом, к проекту не относится. План: [homework_kc/README.md](homework_kc/README.md)
@@ -144,12 +144,30 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 
 - [x] Репозиторий GitHub подключён
 - [x] Шаг 1. Выбрать тему и датасет → **Cirrhosis Patient Survival Prediction (UCI)**
-- [ ] Шаг 2. Сформулировать цель, гипотезы и target (target `Died` и гипотеза Mayo Clinic выбраны, текст — в отчёт)
+- [x] Шаг 2. Цель, гипотеза и target: target `Died`, гипотеза Mayo Clinic (Age, Bilirubin, Albumin, Prothrombin, Edema). Текст написан в отчёте
 - [x] Шаг 3. Настроить Azure: Azure for Students, workspace, compute cluster
-- [ ] Шаг 4. Загрузить датасет, data understanding
-- [ ] Шаг 5. Data preparation + feature selection: **расписаны и посчитаны в Python** ([pipeline_steps/](pipeline_steps/README.md)), собраны и запущены в Azure (14.12.2026), цифры совпали с Python: 400 × 9. Осталось: таблица score из выхода Features, скриншоты для отчёта ← сейчас здесь
-- [ ] Шаг 6. Модель + оценка (готово к консультации 20/21.01). Теория — занятие 9, практика ML в Azure — занятие 10
-- [ ] Шаг 7. Отчёт (до 05.02)
+- [x] Шаг 4. Загрузить датасет, data understanding (Summarize Data, шаг 01)
+- [x] Шаг 5. Data preparation + feature selection (14.12.2026): 418 → 400 строк, Chi-squared top-8 → 400 × 9. Шаги 00–13 в [pipeline_steps/](pipeline_steps/README.md)
+- [x] Шаг 6. Модель + оценка (17.12.2026), шаги 14–18:
+  - Split Data **0.75** (как на занятии), stratified по `Died`, seed 123 → train 300, test 100 (37 умерших)
+  - Two-Class Logistic Regression и Two-Class Boosted Decision Tree, по умолчанию; Train ×2, Score ×2, один Evaluate
+  - Azure: **LR** Accuracy 0.770, Precision 0.694, Recall 0.676, F1 0.685, **AUC 0.816** (TP 25, FN 12, FP 11, TN 52); **BDT** 0.700 / 0.581 / 0.676 / 0.625 / AUC 0.809 (FP 18)
+  - Выбрана **Logistic Regression**; порог **0.4** лучше 0.5: Accuracy 0.78, F1 0.732, Recall 0.811 (30 из 37 умерших). Порог выбран по test, это оговорка в отчёте
+  - Скриншоты в [screenshots/](screenshots/): весь пайплайн (низкое разрешение, переснять нельзя), Evaluate left/right port, таблицы порогов
+- [ ] Шаг 7. Отчёт (до 05.02) ← **сейчас здесь**
+  - [x] Каркас с таблицами и скриншотами: [report/REPORT_TEMPLATE.docx](report/REPORT_TEMPLATE.docx) (собирается `report/build_template.py`)
+  - [x] Отчёт заполнен: [report/Cirrhosis_Project_Report_Filled.docx](report/Cirrhosis_Project_Report_Filled.docx). Проверен 17.12: цифры совпадают с Azure; 8 ошибок формулировок исправлены, добавлен Appendix со скриншотом пайплайна на всю страницу
+  - [ ] Вставить 2–3 гистограммы из Azure в раздел 3.4 (Preview data → колонка → histogram: Bilirubin, Age, Status)
+  - [ ] Найти и прочитать Dickson et al. (1989), сверить выходные данные ссылки, удалить пометку «[Please verify…]»; проверить год страницы UCI
+  - [ ] Литобзор: добавить абзац про пробелы в исследованиях и ещё один реальный источник
+  - [ ] Перечитать текст и переписать своими словами места, которые звучат как сгенерированные (правила курса про AI)
+  - [ ] Сверить статистику в разделе 3.4 с Summarize Data в Azure (сейчас там цифры из Python)
+  - [ ] (по желанию) Проверка overfitting в Azure: Score Model на train (левый выход Split Data) + второй Evaluate; сравнить AUC train и test
+  - [ ] Дата на титуле: сейчас 22-01-2027, сдача 05-02-2027 — решить, какую ставить
+  - [ ] Консультация 20/21.01: показать пайплайн и результаты
+  - [ ] Отправить отчёт до 05.02 на jmanko@kozminski.edu.pl
+
+**Домашка King County (занятие 10):** для себя, не сдаётся. Готово: пайплайн в Azure (MAE 75 058, R² 0.834), полный отчёт `homework_kc/REPORT.docx`, короткий отчёт на простом английском без Python-графиков `homework_kc/REPORT_SHORT.docx`, каркас `homework_kc/REPORT_TEMPLATE.md`.
 
 ## Советы из курса
 - В Azure задачи выполняются от 2 до 60 минут → лучше запускать **меньше, но крупных** jobs
