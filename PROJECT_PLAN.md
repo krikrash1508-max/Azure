@@ -157,11 +157,12 @@ ML-проект в **Azure ML Designer** (ml.azure.com), **регрессия и
 - [ ] Шаг 7. Отчёт (до 05.02) ← **сейчас здесь**
   - [x] Каркас с таблицами и скриншотами: [report/REPORT_TEMPLATE.docx](report/REPORT_TEMPLATE.docx) (собирается `report/build_template.py`)
   - [x] Отчёт заполнен: [report/Cirrhosis_Project_Report_Filled.docx](report/Cirrhosis_Project_Report_Filled.docx). Проверен 17.12: цифры совпадают с Azure; 8 ошибок формулировок исправлены, добавлен Appendix со скриншотом пайплайна на всю страницу
-  - [ ] Вставить 2–3 гистограммы из Azure в раздел 3.4 (Preview data → колонка → histogram: Bilirubin, Age, Status)
-  - [ ] Найти и прочитать Dickson et al. (1989), сверить выходные данные ссылки, удалить пометку «[Please verify…]»; проверить год страницы UCI
-  - [ ] Литобзор: добавить абзац про пробелы в исследованиях и ещё один реальный источник
-  - [ ] Перечитать текст и переписать своими словами места, которые звучат как сгенерированные (правила курса про AI)
-  - [ ] Сверить статистику в разделе 3.4 с Summarize Data в Azure (сейчас там цифры из Python)
+  - [x] Вставить 2–3 гистограммы из Azure в раздел 3.4: 18.12 вставлены Bilirubin, Age, Status (Figure 1–3, файлы `screenshots/hist_*.png`), старые рисунки стали Figure 4–5, под рисунками свой текст
+  - [x] Dickson et al. (1989) и UCI сверены с PubMed / Europe PMC / страницей UCI (18.12): данные верны, пометка удалена, добавлены DOI
+  - [x] Литобзор (19.12): свой абзац про research gap + источник Gerussi et al. (2022), Liver International, DOI 10.1111/liv.15141 (25 авторов, оформлено по APA). Ссылка на слайды Mańko убрана
+  - [ ] Перечитать текст и переписать своими словами места, которые звучат как сгенерированные (правила курса про AI). 19.12 составлен список мест: в первую очередь абзац «From a practical…» (разд. 1), концовка разд. 7, «Of course…» (3.6), «Looking at…» (6.3), «In practical terms» (6.5), «to note honestly» (4.4), «This is essential…» (6.2), длинное предложение про confusion matrix (6.4); длинные тире в 2.2, 6.6, 7
+  - [x] Сверить статистику в разделе 3.4 с Summarize Data в Azure (18.12): всё совпало, исправлено только SD Tryglicerides 65.2 → 65.1. Подробности в `pipeline_steps/01_summarize_data.md`
+  - [ ] Мелочи: «40 – 60» → «40–60» (3.4); в 2.3 длинную ссылку на UCI можно заменить на (UCI Machine Learning Repository, 2023)
   - [ ] (по желанию) Проверка overfitting в Azure: Score Model на train (левый выход Split Data) + второй Evaluate; сравнить AUC train и test
   - [ ] Дата на титуле: сейчас 22-01-2027, сдача 05-02-2027 — решить, какую ставить
   - [ ] Консультация 20/21.01: показать пайплайн и результаты

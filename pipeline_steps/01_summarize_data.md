@@ -11,7 +11,12 @@
 
 Azure выдаёт для каждой колонки: Count, Unique Value Count, **Missing Value Count**, **Min, Max, Mean**, Mean Deviation, 1st Quartile, **Median**, 3rd Quartile, **Mode**, Range, Sample Variance, **Sample Standard Deviation**, **Sample Skewness**, **Sample Kurtosis**, перцентили.
 
-## Что получилось (Python; в Azure сверить)
+## Что получилось (Python, сверено с Azure 18.12.2026)
+
+Все числа совпали с Azure Summarize Data. Есть два замечания:
+- **Tryglicerides SD:** в Azure 65.148639, при округлении до одного знака получается **65.1**. В отчёте было 65.2 из-за двойного округления (65.149 → 65.15 → 65.2).
+- **Drug:** в Azure Missing Value Count = 0, Unique Value Count = 3. Azure не распознал текст `NA` в колонке Drug как пропуск и посчитал его третьей категорией (в Ascites, Hepatomegaly, Spiders тот же `NA` распознан). На самом деле пропусков 106. На модель это не влияет: Drug удаляется в шаге 04.
+- Частоты категорий и моду для категориальных признаков Summarize Data не даёт (NaN), они взяты из Python.
 
 ### Числовые признаки
 | Признак | Missing | Reliability | Min | Max | Mean | SD | Median | Skew | Kurt |
@@ -23,7 +28,7 @@ Azure выдаёт для каждой колонки: Count, Unique Value Count
 | Copper | 108 | 0.74 | 4 | 588 | 97.65 | 85.61 | 73 | 2.30 | 7.62 |
 | Alk_Phos | 106 | 0.75 | 289 | 13862.4 | 1982.66 | 2140.39 | 1259 | 2.99 | 9.66 |
 | SGOT | 106 | 0.75 | 26.35 | 457.25 | 122.56 | 56.70 | 114.7 | 1.45 | 4.31 |
-| Tryglicerides | 136 | **0.67** | 33 | 598 | 124.70 | 65.15 | 108 | 2.52 | 11.80 |
+| Tryglicerides | 136 | **0.67** | 33 | 598 | 124.70 | 65.149 | 108 | 2.52 | 11.80 |
 | Platelets | 11 | 0.97 | 62 | 721 | 257.02 | 98.33 | 251 | 0.63 | 0.86 |
 | Prothrombin | 2 | 1.00 | 9.0 | 18.0 | 10.73 | 1.02 | 10.6 | 2.22 | 10.04 |
 | Stage | 6 | 0.99 | 1 | 4 | 3.02 | 0.88 | 3 | −0.50 | −0.64 |
